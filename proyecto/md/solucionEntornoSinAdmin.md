@@ -18,13 +18,13 @@ Guía práctica para que los aprendices puedan empezar a trabajar en sus proyect
 
 ## 🎯 Resumen del Problema
 
-| Problema | Causa |
-| :--- | :--- |
-| Cambio de ambiente (aula) cada semana | Hay que reinstalar todo el entorno en cada PC. |
-| Permisos de administrador requeridos | XAMPP, DataGrip, Composer global, Node.js requieren instalación con privilegios elevados. |
-| XAMPP complejo de configurar | Requiere configurar Apache, MySQL, PHP, puertos, etc. manualmente. |
-| SQLite sin interfaz gráfica eficiente | El manejo por línea de comandos es poco amigable para aprendices. |
-| DataGrip no se puede instalar | Requiere permisos de administrador y licencia. |
+| Problema                               | Causa                                                                                      |
+| :------------------------------------- | :----------------------------------------------------------------------------------------- |
+| Cambio de ambiente (aula) cada semana  | Hay que reinstalar todo el entorno en cada PC.                                             |
+| Permisos de administrador requeridos   | XAMPP, DataGrip, Composer global, Node.js requieren instalación con privilegios elevados. |
+| XAMPP complejo de configurar           | Requiere configurar Apache, MySQL, PHP, puertos, etc. manualmente.                         |
+| SQLite sin interfaz gráfica eficiente | El manejo por línea de comandos es poco amigable para aprendices.                         |
+| DataGrip no se puede instalar          | Requiere permisos de administrador y licencia.                                             |
 
 ---
 
@@ -33,6 +33,7 @@ Guía práctica para que los aprendices puedan empezar a trabajar en sus proyect
 **GitHub Codespaces** te da un entorno de desarrollo completo en la nube (VS Code en el navegador o conectado desde VS Code local), con terminal, PHP, Composer, Node.js, MySQL/SQLite, extensiones y todo preinstalado. **No se instala nada en el PC.**
 
 ### ✅ Ventajas
+
 - **Cero instalación local**. Solo necesitas un navegador web.
 - **Funciona en cualquier PC**, tablet o Chromebook.
 - **El entorno es idéntico** para todos los aprendices (mismo PHP, mismas extensiones, mismo SO Linux).
@@ -54,15 +55,14 @@ Este archivo le dice a Codespaces qué entorno crear automáticamente:
     "features": {
         "ghcr.io/devcontainers/features/node:1": {
             "version": "20"
-        },
-        "ghcr.io/devcontainers-extra/features/mysql-mariadb:1": {
-            "mariadbVersion": "latest"
         }
     },
 
     "forwardPorts": [8000, 5173],
 
-    "postCreateCommand": "cp .env.example .env && composer install && php artisan key:generate && npm install && npm run build",
+    "postCreateCommand": "cp .env.example .env && composer install && php artisan key:generate && touch database/database.sqlite && php artisan migrate --graceful && npm install && npm run build",
+
+    "postStartCommand": "php artisan serve --host=0.0.0.0 &",
 
     "customizations": {
         "vscode": {
@@ -71,7 +71,6 @@ Este archivo le dice a Codespaces qué entorno crear automáticamente:
                 "shufo.vscode-blade-formatter",
                 "onecentlin.laravel-blade",
                 "mikestead.dotenv",
-                "ms-azuretools.vscode-docker",
                 "alexcvzz.vscode-sqlite",
                 "cweijan.vscode-database-client2"
             ],
@@ -83,33 +82,13 @@ Este archivo le dice a Codespaces qué entorno crear automáticamente:
 }
 ```
 
-#### 2. Crear archivo `.devcontainer/.env.codespaces` (Opcional)
+> [!NOTE]
+> El entorno usa **SQLite** por defecto (cero configuración). No se instala MariaDB/MySQL porque SQLite es suficiente para desarrollo y aprendizaje, y elimina la complejidad de configurar un servidor de BD.
 
-Archivo `.env` preconfigurado para el entorno de Codespaces:
+#### 2. Subir el proyecto a GitHub
 
-```dotenv
-APP_NAME="Sistema Control Portatiles"
-APP_ENV=local
-APP_DEBUG=true
-APP_TIMEZONE=America/Bogota
-APP_URL=http://localhost:8000
-APP_LOCALE=es
-APP_FALLBACK_LOCALE=es
-APP_FAKER_LOCALE=es_CO
-
-DB_CONNECTION=sqlite
-# DB_DATABASE=database/database.sqlite
-
-# Si se usa MariaDB en el Codespace:
-# DB_CONNECTION=mysql
-# DB_HOST=127.0.0.1
-# DB_PORT=3306
-# DB_DATABASE=laravel
-# DB_USERNAME=root
-# DB_PASSWORD=
-```
-
-#### 3. Subir el proyecto a GitHub
+> [!TIP]
+> No necesitas crear un archivo `.env` separado para Codespaces. El `postCreateCommand` copia automáticamente `.env.example` (que ya viene configurado con SQLite y locale en español).
 
 ```powershell
 git add .
@@ -122,24 +101,15 @@ git push origin main
 1. **Ir al repositorio en GitHub** → `https://github.com/tu-usuario/tu-proyecto`
 2. **Hacer clic en el botón verde `<> Code`** → pestaña **Codespaces** → **"Create codespace on main"**.
 3. **Esperar 2-3 minutos** mientras se construye el entorno automáticamente.
-4. **Se abre VS Code en el navegador** con todo listo para trabajar.
-5. **Abrir la terminal integrada** y ejecutar:
+4. **Se abre VS Code en el navegador** con todo listo: dependencias instaladas, base de datos creada, migraciones ejecutadas y servidor corriendo.
+5. Codespaces abrirá automáticamente una URL tipo `https://xxxx-8000.app.github.dev` donde verán la app corriendo.
 
-```bash
-# Crear la base de datos SQLite
-touch database/database.sqlite
-
-# Ejecutar las migraciones
-php artisan migrate
-
-# Iniciar el servidor
-php artisan serve
-```
-
-6. Codespaces abrirá automáticamente una URL tipo `https://xxxx-8000.app.github.dev` donde verán la app corriendo.
+> [!TIP]
+> **¡No hay que ejecutar ningún comando!** Todo se configura automáticamente gracias al `postCreateCommand` del devcontainer.
 
 > [!IMPORTANT]
 > **Cada aprendiz debe crear su propio fork o rama** para trabajar de forma independiente:
+>
 > ```bash
 > git checkout -b feature/nombre-aprendiz
 > ```
@@ -164,7 +134,7 @@ tasks:
       composer install
       php artisan key:generate
       touch database/database.sqlite
-      php artisan migrate
+      php artisan migrate --graceful
       npm install
       npm run build
     command: |
@@ -183,6 +153,7 @@ vscode:
     - shufo.vscode-blade-formatter
     - onecentlin.laravel-blade
     - alexcvzz.vscode-sqlite
+    - cweijan.vscode-database-client2
 ```
 
 #### 2. Subir a GitHub y abrir con Gitpod
@@ -203,12 +174,12 @@ Si no hay internet confiable en el aula, esta solución permite llevar todo el e
 
 ### 🛠️ Herramientas Portables (Descargar previamente en casa)
 
-| Herramienta | Descripción | Descarga |
-| :--- | :--- | :--- |
-| **Laragon Portable** | Servidor local portátil con PHP 8.3, MySQL, Apache, Composer, Node.js todo incluido. | [laragon.org/download](https://laragon.org/download/) (versión Portable) |
-| **VS Code Portable** | Editor de código sin instalación. | [code.visualstudio.com](https://code.visualstudio.com/docs/editor/portable) → descargar `.zip`, no el instalador |
-| **DB Browser for SQLite** | GUI para SQLite portable (`.zip`). | [sqlitebrowser.org](https://sqlitebrowser.org/dl/) → descargar la versión **PortableApp** |
-| **Git Portable** | Control de versiones sin instalación. | [git-scm.com](https://git-scm.com/downloads/win) → versión **Portable** |
+| Herramienta                     | Descripción                                                                          | Descarga                                                                                                           |
+| :------------------------------ | :------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------- |
+| **Laragon Portable**      | Servidor local portátil con PHP 8.3, MySQL, Apache, Composer, Node.js todo incluido. | [laragon.org/download](https://laragon.org/download/) (versión Portable)                                           |
+| **VS Code Portable**      | Editor de código sin instalación.                                                   | [code.visualstudio.com](https://code.visualstudio.com/docs/editor/portable) → descargar `.zip`, no el instalador |
+| **DB Browser for SQLite** | GUI para SQLite portable (`.zip`).                                                  | [sqlitebrowser.org](https://sqlitebrowser.org/dl/) → descargar la versión **PortableApp**                   |
+| **Git Portable**          | Control de versiones sin instalación.                                                | [git-scm.com](https://git-scm.com/downloads/win) → versión **Portable**                                     |
 
 ### 📁 Estructura de la USB
 
@@ -241,19 +212,19 @@ $env:PATH = "D:\Laragon\bin\php\php-8.3;D:\Laragon\bin\composer;D:\Laragon\bin\n
 # Clonar el proyecto (solo la primera vez)
 git clone https://github.com/tu-usuario/tu-proyecto .
 
-# Instalar dependencias
-composer install
-npm install
+# Instalar todo con un solo comando
+composer setup
 
-# Configurar entorno
-copy .env.example .env
-php artisan key:generate
-php artisan migrate
+# Iniciar el servidor
 php artisan serve
 ```
 
 > [!TIP]
+> **`composer setup`** ejecuta automáticamente: `composer install` → copia `.env.example` → genera key → ejecuta migraciones → `npm install` → `npm run build`. ¡Un solo comando en vez de seis!
+
+> [!TIP]
 > **Laragon es la mejor opción portable** porque:
+>
 > - No necesita permisos de administrador.
 > - Incluye PHP, MySQL, Composer, Node.js y Git en un solo paquete.
 > - Tiene interfaz gráfica propia.
@@ -334,22 +305,23 @@ Descarga la versión portable (`.zip`) de [heidisql.com](https://www.heidisql.co
 
 ## ⚡ Comparativa de Soluciones
 
-| Criterio | ☁️ Codespaces | ☁️ Gitpod | 💻 USB Portable |
-| :--- | :---: | :---: | :---: |
-| **Requiere Internet** | ✅ Sí | ✅ Sí | ❌ No |
-| **Permisos de Admin** | ❌ No | ❌ No | ❌ No |
-| **Costo** | Gratis (60h/mes) | Gratis (50h/mes) | Gratis |
-| **Instalación en PC** | Ninguna | Ninguna | Ninguna |
-| **Configuración inicial** | ⚡ Una sola vez | ⚡ Una sola vez | 🔧 Preparar USBs |
-| **Entorno idéntico para todos** | ✅ Sí | ✅ Sí | ✅ Sí |
-| **Soporte MySQL** | ✅ Sí | ✅ Sí | ✅ Sí |
-| **Soporte SQLite GUI** | ✅ Extensión VS Code | ✅ Extensión VS Code | ✅ DB Browser portable |
-| **Git integrado** | ✅ Sí | ✅ Sí | ✅ Git portable |
-| **Rendimiento** | Bueno (depende de red) | Bueno (depende de red) | ⚡ Excelente (local) |
-| **Persistencia de datos** | ✅ Codespace persiste | ⚠️ Se borra tras 14 días | ✅ En la USB |
+| Criterio                               |    ☁️ Codespaces    |         ☁️ Gitpod         |    💻 USB Portable    |
+| :------------------------------------- | :--------------------: | :-------------------------: | :--------------------: |
+| **Requiere Internet**            |         ✅ Sí         |           ✅ Sí           |         ❌ No         |
+| **Permisos de Admin**            |         ❌ No         |            ❌ No            |         ❌ No         |
+| **Costo**                        |    Gratis (60h/mes)    |      Gratis (50h/mes)      |         Gratis         |
+| **Instalación en PC**           |        Ninguna        |           Ninguna           |        Ninguna        |
+| **Configuración inicial**       |    ⚡ Una sola vez    |       ⚡ Una sola vez       |    🔧 Preparar USBs    |
+| **Entorno idéntico para todos** |         ✅ Sí         |           ✅ Sí           |         ✅ Sí         |
+| **Soporte MySQL**                |         ✅ Sí         |           ✅ Sí           |         ✅ Sí         |
+| **Soporte SQLite GUI**           | ✅ Extensión VS Code |    ✅ Extensión VS Code    | ✅ DB Browser portable |
+| **Git integrado**                |         ✅ Sí         |           ✅ Sí           |    ✅ Git portable    |
+| **Rendimiento**                  | Bueno (depende de red) |   Bueno (depende de red)   |  ⚡ Excelente (local)  |
+| **Persistencia de datos**        | ✅ Codespace persiste | ⚠️ Se borra tras 14 días |      ✅ En la USB      |
 
 > [!IMPORTANT]
 > **Recomendación Final:**
+>
 > - Si el aula tiene internet estable → **GitHub Codespaces** (Solución A). Es la opción más rápida, cero fricción y todos trabajan con el mismo entorno exacto.
 > - Si el internet es intermitente o no hay → **Laragon Portable en USB** (Solución C). Cada aprendiz tiene su entorno completo en la memoria USB.
 > - Para la **base de datos**: usar **SQLite + extensión Database Client en VS Code** elimina la necesidad de DataGrip, phpMyAdmin o cualquier otra herramienta externa.

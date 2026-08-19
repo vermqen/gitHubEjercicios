@@ -1,0 +1,32 @@
+{
+    "name": "Laravel - Sistema Control Portatiles",
+    "image": "mcr.microsoft.com/devcontainers/php:1-8.3-bookworm",
+
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "20"
+        }
+    },
+
+    "forwardPorts": [8000, 5173],
+
+    "postCreateCommand": "cp .env.example .env && composer install && php artisan key:generate && touch database/database.sqlite && php artisan migrate --graceful && npm install && npm run build",
+
+    "postStartCommand": "php artisan serve --host=0.0.0.0 &",
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "bmewburn.vscode-intelephense-client",
+                "shufo.vscode-blade-formatter",
+                "onecentlin.laravel-blade",
+                "mikestead.dotenv",
+                "alexcvzz.vscode-sqlite",
+                "cweijan.vscode-database-client2"
+            ],
+            "settings": {
+                "php.validate.executablePath": "/usr/bin/php"
+            }
+        }
+    }
+}

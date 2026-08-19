@@ -1,0 +1,29 @@
+image: gitpod/workspace-full
+
+tasks:
+  - name: Setup Laravel
+    init: |
+      cp .env.example .env
+      composer install
+      php artisan key:generate
+      touch database/database.sqlite
+      php artisan migrate --graceful
+      npm install
+      npm run build
+    command: |
+      php artisan serve --host=0.0.0.0
+
+ports:
+  - port: 8000
+    onOpen: open-preview
+    visibility: public
+  - port: 5173
+    onOpen: ignore
+
+vscode:
+  extensions:
+    - bmewburn.vscode-intelephense-client
+    - shufo.vscode-blade-formatter
+    - onecentlin.laravel-blade
+    - alexcvzz.vscode-sqlite
+    - cweijan.vscode-database-client2
