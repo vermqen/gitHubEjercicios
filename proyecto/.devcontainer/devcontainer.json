@@ -1,16 +1,16 @@
 {
     "name": "Laravel - Sistema Control Portatiles",
-    "image": "mcr.microsoft.com/devcontainers/php:1-8.3-bookworm",
+    "image": "mcr.microsoft.com/devcontainers/php:1-8.4-bookworm",
 
     "features": {
         "ghcr.io/devcontainers/features/node:1": {
-            "version": "20"
+            "version": "22"
         }
     },
 
     "forwardPorts": [8000, 5173],
 
-    "postCreateCommand": "cp .env.example .env && composer install && php artisan key:generate && touch database/database.sqlite && php artisan migrate --graceful && npm install && npm run build",
+    "postCreateCommand": "sudo docker-php-ext-install bcmath && cp .env.example .env && composer install && php artisan key:generate && touch database/database.sqlite && php artisan migrate --graceful && npm install && npm run build",
 
     "postStartCommand": "php artisan serve --host=0.0.0.0 &",
 

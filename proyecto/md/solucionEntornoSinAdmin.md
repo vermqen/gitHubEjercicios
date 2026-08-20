@@ -98,21 +98,171 @@ git push origin main
 
 ### 🎓 Instrucciones para cada Aprendiz
 
-1. **Ir al repositorio en GitHub** → `https://github.com/tu-usuario/tu-proyecto`
-2. **Hacer clic en el botón verde `<> Code`** → pestaña **Codespaces** → **"Create codespace on main"**.
-3. **Esperar 2-3 minutos** mientras se construye el entorno automáticamente.
-4. **Se abre VS Code en el navegador** con todo listo: dependencias instaladas, base de datos creada, migraciones ejecutadas y servidor corriendo.
-5. Codespaces abrirá automáticamente una URL tipo `https://xxxx-8000.app.github.dev` donde verán la app corriendo.
+#### Paso 1: Crear su propio repositorio a partir del proyecto
 
-> [!TIP]
-> **¡No hay que ejecutar ningún comando!** Todo se configura automáticamente gracias al `postCreateCommand` del devcontainer.
+Cada aprendiz debe tener su **propio repositorio** en GitHub donde trabajar de forma independiente. Hay dos formas:
+
+##### Opción A: Importar el repositorio (⭐ Recomendada)
+
+Esto crea una **copia independiente** (sin vínculo al repo original):
+
+1. Ir a **[github.com/new/import](https://github.com/new/import)**
+2. En **"Your old repository's clone URL"** pegar la URL del repo del instructor:
+   ```
+   https://github.com/INSTRUCTOR/nombre-del-proyecto.git
+   ```
+3. En **"Repository name"** escribir un nombre propio, por ejemplo: `mi-proyecto-laravel`
+4. Seleccionar **Public** o **Private** según prefiera
+5. Clic en **"Begin import"**
+6. Esperar unos segundos → ¡Listo! Ya tienen su propia copia
+
+##### Opción B: Fork del repositorio
+
+Más rápido, pero mantiene un vínculo visible al repo original:
+
+1. Ir al repositorio del instructor en GitHub
+2. Clic en el botón **"Fork"** (esquina superior derecha)
+3. Seleccionar su cuenta personal como destino
+4. Clic en **"Create fork"**
+
+> [!NOTE]
+> **¿Cuál elegir?** Si quieres que los aprendices trabajen de forma 100% independiente sin relación con tu repo, usa **Opción A (Import)**. Si quieres que puedan enviarte Pull Requests con su trabajo, usa **Opción B (Fork)**.
+
+---
+
+#### Paso 2: Crear un Codespace en su repositorio
+
+1. Ir a **su propio repositorio** (no el del instructor): `https://github.com/SU-USUARIO/mi-proyecto-laravel`
+2. Clic en el botón verde **`<> Code`**
+3. Seleccionar la pestaña **"Codespaces"**
+4. Clic en **"Create codespace on main"**
+
+```
+┌──────────────────────────────────────┐
+│  <> Code  ▼                          │
+│ ┌──────────┬────────────┐            │
+│ │  Local   │ Codespaces │ ◄── aquí   │
+│ └──────────┴────────────┘            │
+│                                      │
+│  Codespaces                          │
+│                                      │
+│  ┌────────────────────────────────┐  │
+│  │ + Create codespace on main    │  │ ◄── clic aquí
+│  └────────────────────────────────┘  │
+└──────────────────────────────────────┘
+```
+
+5. **Esperar 2-3 minutos** mientras se construye el entorno. Verán un log en pantalla con el progreso. El `devcontainer.json` se encarga de:
+   - ✅ Instalar PHP 8.3 + Node.js 20
+   - ✅ Ejecutar `composer install` y `npm install`
+   - ✅ Copiar `.env.example` → `.env`
+   - ✅ Generar la APP_KEY
+   - ✅ Crear la base de datos SQLite
+   - ✅ Ejecutar todas las migraciones
+   - ✅ Compilar los assets con Vite
+   - ✅ Iniciar el servidor Laravel automáticamente
+
+**¡No hay que ejecutar ningún comando!** Todo es automático.
+
+---
+
+#### Paso 3: Ver la aplicación corriendo
+
+Cuando el Codespace termine de construirse, el servidor Laravel ya estará corriendo. Para ver la app:
+
+1. En VS Code (en el navegador), mirar la barra inferior → panel **"PORTS"** (puertos)
+2. Buscar el **puerto 8000** → en la columna **"Forwarded Address"** aparecerá una URL como:
+   ```
+   https://tu-usuario-xxxx-8000.app.github.dev
+   ```
+3. **Hacer clic en esa URL** o en el ícono del 🌐 (Open in Browser) → se abre la app en una pestaña nueva
+
+```
+┌─ PORTS ──────────────────────────────────────────────────────┐
+│  Port   │ Protocol │ Forwarded Address              │ Estado │
+│─────────┼──────────┼────────────────────────────────┼────────│
+│  8000   │ HTTPS    │ 🌐 xxx-8000.app.github.dev     │ 🟢     │ ◄── clic en 🌐
+│  5173   │ HTTPS    │ 🌐 xxx-5173.app.github.dev     │ ⚪     │
+└──────────────────────────────────────────────────────────────┘
+```
 
 > [!IMPORTANT]
-> **Cada aprendiz debe crear su propio fork o rama** para trabajar de forma independiente:
->
+> **Si la app no carga o muestra un error**, abrir la terminal integrada (`Ctrl + Ñ` o `` Ctrl + ` ``) y ejecutar:
 > ```bash
-> git checkout -b feature/nombre-aprendiz
+> php artisan serve --host=0.0.0.0
 > ```
+> Luego refrescar la pestaña del navegador.
+
+> [!TIP]
+> **Si el puerto aparece como "Private"**, hacer clic derecho sobre el puerto 8000 → **Port Visibility** → **Public**. Esto es necesario para que el navegador pueda acceder a la app.
+
+---
+
+#### Paso 4: Ver y gestionar la base de datos SQLite
+
+El Codespace ya tiene instalada la extensión **Database Client** para ver la base de datos gráficamente:
+
+1. En la **barra lateral izquierda** de VS Code, buscar el ícono de **base de datos** (cilindro) o presionar `Ctrl + Shift + P` y escribir **"Database Client: Open"**
+2. Clic en el botón **"+"** (New Connection)
+3. Seleccionar **"SQLite"** como tipo de base de datos
+4. En el campo de archivo, navegar a:
+   ```
+   database/database.sqlite
+   ```
+5. Clic en **"Connect"**
+
+Ahora pueden:
+- 📋 **Ver todas las tablas** expandiendo la conexión en el panel lateral
+- 🔍 **Ejecutar consultas SQL** haciendo clic derecho → "New Query"
+- ✏️ **Editar registros** directamente haciendo doble clic en una celda
+- 📊 **Exportar datos** haciendo clic derecho en una tabla → "Export"
+
+```
+┌─ DATABASE CLIENT ──────────────────────┐
+│  ▼ 📁 database.sqlite                  │
+│    ▼ 📁 Tables                         │
+│      📋 users                          │ ◄── clic para ver datos
+│      📋 teams                          │
+│      📋 team_members                   │
+│      📋 productos                      │
+│      📋 portatiles                     │
+│      📋 estados_portatiles             │
+│      📋 roles                          │
+│      📋 usuarios                       │
+│      📋 asignacion                     │
+│      📋 sessions                       │
+│      📋 cache                          │
+│      📋 migrations                     │
+│    ▶ 📁 Views                          │
+└────────────────────────────────────────┘
+```
+
+> [!TIP]
+> **Atajo rápido**: También pueden abrir una terminal y usar `php artisan tinker` para consultas rápidas:
+> ```bash
+> php artisan tinker
+> >>> App\Models\User::all();
+> >>> DB::table('productos')->get();
+> ```
+
+---
+
+#### Paso 5: Guardar y subir cambios
+
+Como el repositorio es **suyo**, pueden hacer push directamente:
+
+```bash
+git add .
+git commit -m "Mi primer cambio"
+git push origin main
+```
+
+> [!IMPORTANT]
+> **Gestión del Codespace**: GitHub ofrece **60 horas/mes gratis**. Para ahorrar horas:
+> - **Detener el Codespace** cuando no lo estén usando: Ir a [github.com/codespaces](https://github.com/codespaces) → clic en **"..."** → **"Stop codespace"**
+> - **El Codespace se detiene automáticamente** después de 30 minutos de inactividad
+> - **No se borran los datos**: Al reabrir el Codespace, todo sigue igual que como lo dejaron
+> - **Para eliminarlo**: Solo si ya no lo necesitan → **"..."** → **"Delete"**
 
 ---
 
@@ -270,18 +420,19 @@ Descarga la versión portable (`.zip`) de [heidisql.com](https://www.heidisql.co
 ### Si hay Internet confiable → Usar **GitHub Codespaces** (Solución A)
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│  FLUJO CON CODESPACES                                   │
-│                                                         │
-│  Instructor                   Aprendices                │
-│  ─────────                    ──────────                │
-│  1. Sube proyecto a GitHub    1. Fork del repositorio   │
-│  2. Configura devcontainer    2. Abrir Codespace        │
-│  3. Comparte URL del repo     3. ¡Trabajar!             │
-│                               4. git push a su fork     │
-│                               5. Pull Request al repo   │
-│                                  principal              │
-└─────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────┐
+│  FLUJO CON CODESPACES                                         │
+│                                                               │
+│  Instructor                     Aprendices                    │
+│  ─────────                      ──────────                    │
+│  1. Sube proyecto a GitHub      1. Import o Fork del repo     │
+│  2. Configura devcontainer      2. Crear Codespace en SU repo │
+│  3. Comparte URL del repo       3. ¡Todo se instala solo!     │
+│                                 4. Trabajar en el código      │
+│                                 5. git push a SU repo         │
+│                                 6. Ver app en el navegador    │
+│                                 7. Ver BD con Database Client │
+└───────────────────────────────────────────────────────────────┘
 ```
 
 ### Si NO hay Internet → Usar **USB Portable con Laragon** (Solución C)
